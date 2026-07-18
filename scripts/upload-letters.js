@@ -25,8 +25,8 @@ async function uploadLetters() {
   // 1. Read config.json
   const configPath = path.join(__dirname, '../letters/config.json');
   if (!fs.existsSync(configPath)) {
-    console.error("❌ Error: letters/config.json not found!");
-    process.exit(1);
+    console.warn("⚠️ Warning: letters/config.json not found. Skipping database upload (expected in Vercel/CI environments).");
+    process.exit(0);
   }
   const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 

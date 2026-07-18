@@ -81,3 +81,32 @@ Launch the development server:
 npm run dev
 ```
 Open [http://localhost:3000](http://localhost:3000) to view your secure glassmorphic workspace!
+
+---
+
+## 🚀 Deployment Guide
+
+You can deploy this static archive site to both **Vercel** and **GitHub Pages**.
+
+### A. Deploying to Vercel (Recommended for testing)
+
+1. Go to your **Vercel Dashboard** and click **Add New** -> **Project**.
+2. Import your GitHub repository.
+3. Under **Environment Variables**, add your public Supabase client keys:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+4. Click **Deploy**. Vercel will automatically detect the static build settings and deploy the app!
+   *(Note: The build command is fail-safe. Since the raw `letters/` folder is git-ignored, the deploy pipeline will skip database synchronization and successfully compile the code.)*
+
+### B. Deploying to GitHub Pages
+
+We have configured a GitHub Actions workflow at `.github/workflows/deploy.yml` that builds and deploys your site to GitHub Pages automatically whenever you push code changes to the `master` branch.
+
+1. **Set Up GitHub Secrets**:
+   Go to your GitHub repository -> **Settings** -> **Secrets and variables** -> **Actions** -> **New repository secret**, and create:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+2. **Configure GitHub Pages Deployment Source**:
+   In repository **Settings**, click **Pages** in the left sidebar. Under **Build and deployment** -> **Source**, select **GitHub Actions** from the dropdown menu.
+3. **Push to Deploy**:
+   Pushing code to `master` will trigger the build and host the site at `https://<your-username>.github.io/<your-repo-name>/`.
