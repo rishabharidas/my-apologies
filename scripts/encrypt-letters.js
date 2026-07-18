@@ -17,9 +17,6 @@ console.log("\n--- STEP 1: SQL to create the table inside your Supabase SQL Edit
 console.log(`
 CREATE TABLE IF NOT EXISTS public.letters (
     slug text PRIMARY KEY,
-    title text NOT NULL,
-    size text NOT NULL,
-    date text NOT NULL,
     is_special boolean DEFAULT false,
     encrypted_content text NOT NULL,
     encrypted_name text NOT NULL,
@@ -56,7 +53,7 @@ for (const slug in config) {
   
   // Clean escaping single quotes for SQL string literal safety
   const escapedHint = item.hint ? item.hint.replace(/'/g, "''") : "";
-  values.push(`('${slug}', '${item.title}', '${item.size}', '${item.date}', ${item.isSpecial}, '${ciphertext}', '${encryptedName}', '${escapedHint}')`);
+  values.push(`('${slug}', ${item.isSpecial}, '${ciphertext}', '${encryptedName}', '${escapedHint}')`);
 }
 
 if (values.length === 0) {
@@ -65,15 +62,12 @@ if (values.length === 0) {
 }
 
 console.log(`
-INSERT INTO public.letters (slug, title, size, date, is_special, encrypted_content, encrypted_name, password_hint)
+INSERT INTO public.letters (slug, is_special, encrypted_content, encrypted_name, password_hint)
 VALUES 
 ${values.join(",\n")}
 ON CONFLICT (slug) DO UPDATE SET
     encrypted_content = EXCLUDED.encrypted_content,
     encrypted_name = EXCLUDED.encrypted_name,
-    title = EXCLUDED.title,
-    size = EXCLUDED.size,
-    date = EXCLUDED.date,
     password_hint = EXCLUDED.password_hint;
 `);
 

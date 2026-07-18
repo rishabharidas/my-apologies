@@ -135,7 +135,7 @@ export default function Explorer({
       const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
       // Secure hashes corresponding to lowercase names.
-      // These names are never exposed in the source code!
+      // The plain-text names are never exposed in the source code!
       const friendHashes = [
         '98752ebdb751e13a42092c4a06147b03019f0dc1ac4f8b8060d144999d4b1aeb',
         '1df38cbe202365fc6f2265391ef6aad4e52c7c09ce837bd191e4081b8749e341',

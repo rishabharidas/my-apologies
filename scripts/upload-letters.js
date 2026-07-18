@@ -49,9 +49,6 @@ async function uploadLetters() {
     
     records.push({
       slug: slug, // Safe secure ID key (e.g. 'a7f2d9')
-      title: item.title,
-      size: item.size,
-      date: item.date,
       is_special: item.isSpecial,
       encrypted_content: ciphertext,
       encrypted_name: encryptedName,
