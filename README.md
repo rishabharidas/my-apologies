@@ -1,19 +1,21 @@
 # 📁 Secure Workspace & Apologies Archive
 
-A beautiful, premium glassmorphic folder-explorer dashboard interface built with **Next.js 16 (App Router)** and **Tailwind CSS**. It securely lists, checks, and decrypts personal letter correspondences using client-side **AES-256 zero-knowledge encryption** and a **Supabase Cloud Database**.
+A beautiful, premium glassmorphic folder-explorer dashboard interface built with **Next.js 16 (App Router)** and **Tailwind CSS**. It securely lists, checks, and decrypts personal letter correspondences using client-side **AES-256 zero-knowledge encryption** and a **Private Vercel-Deployed Repository**.
 
 ---
 
 ## 🔒 Security Architecture
-- **Zero-Knowledge Decryption**: All letters are stored in the database as encrypted ciphertext. Decryption is performed entirely inside the visitor's browser. Passwords are never sent to the server or stored in database cleartext.
+
+- **Zero-Knowledge Decryption**: All letters are fetched as encrypted ciphertexts from your private Vercel deployment. Decryption is performed entirely inside the visitor's browser. Passwords are never sent to the server or stored in cleartext.
+- **Private Repository Vault**: Raw unencrypted HTML letter files and password configurations are stored exclusively in your **Private GitHub Repository** (deployed to Vercel), separate from this public web app.
 - **Identity Lock Screen**: Directories (`/friends` and `/special_person`) are cryptographically secured using SHA-256 hashes of names. Visitors must verify their name to load listing entries.
-- **No Git Leaks**: Private credential configs, passwords, and raw HTML templates are git-ignored (`/letters` and `.env.local`) to prevent leaks to public repositories.
+- **CORS Protection**: The private vault repository serves encrypted static JSON packages (`/letters/[slug].json`) with CORS headers configured to allow fetching from your public frontend.
 
 ---
 
-## 🚀 Quick Setup Guide (For New Clones)
+## 🚀 Quick Setup Guide
 
-Follow these steps to set up the project locally:
+Follow these steps to set up the workspace:
 
 ### 1. Install Dependencies
 Clone the repository and install packages:
@@ -26,56 +28,17 @@ npm install
    ```bash
    cp .env.example .env.local
    ```
-2. Open `.env.local` and fill in your Supabase project parameters:
-   - `NEXT_PUBLIC_SUPABASE_URL` — Your Supabase URL.
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Your Supabase Public Client Key.
-   - `SUPABASE_SERVICE_ROLE_KEY` — Your Supabase Secret Service Key (used by the offline database seeding script).
-
-### 3. Initialize Your Letters Folder & Templates
-Because the `letters/` folder is git-ignored, you must initialize it locally. We have built an automated bootstrap command to create this folder and populate it with default config files and letter templates:
-```bash
-npm run setup
-```
-This script will instantly create:
-- **`letters/`** folder.
-- **`letters/config.json`** containing the file metadata configurations (slugs, file titles, dates, passwords, and password hints).
-- **`letters/*.html`** containing the default letter content templates for your friends and your special person.
-
-You can open the generated HTML files in any text editor or browser to edit their contents one by one, and adjust passwords/hints inside `config.json`.
-
-
-### 4. Initialize Your Supabase Database
-1. Go to your **Supabase Dashboard** and open the **SQL Editor** tab on the left sidebar.
-2. Create a new query, paste the table initialization script below, and click **Run**:
-   ```sql
-   CREATE TABLE IF NOT EXISTS public.letters (
-       slug text PRIMARY KEY,
-       title text NOT NULL,
-       size text NOT NULL,
-       date text NOT NULL,
-       is_special boolean DEFAULT false,
-       encrypted_content text NOT NULL,
-       encrypted_name text NOT NULL,
-       password_hint text,
-       created_at timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
-   );
-
-   -- Enable RLS (Row Level Security)
-   ALTER TABLE public.letters ENABLE ROW LEVEL SECURITY;
-
-   -- Allow anyone to query the encrypted letters (only decryptable with correct passwords)
-   CREATE POLICY "Allow anonymous read access" ON public.letters 
-       FOR SELECT USING (true);
+2. Open `.env.local` and set your Private Letters Vault Vercel deployment URL:
+   ```env
+   NEXT_PUBLIC_LETTERS_API_URL=https://your-private-letters-vault.vercel.app
    ```
 
-### 5. Encrypt & Upload Letters
-Execute the automated sync script to encrypt your local HTML files using the passwords in `config.json` and upload the ciphertexts to Supabase:
-```bash
-node scripts/upload-letters.js
-```
-*(Alternatively, running `npm run build` will trigger this script automatically before compiling).*
+### 3. Deploy Your Private Letters Vault
+1. Use the template located in `./private-repo-template` to create a separate **Private GitHub Repository**.
+2. Add your raw HTML letter files and edit `letters/config.json` inside that private repository.
+3. Deploy the private repository to **Vercel**. When Vercel builds the project, it automatically runs `node build.js` to encrypt your letters and serve them at `https://your-private-letters-vault.vercel.app/letters/[slug].json`.
 
-### 6. Run Locally
+### 4. Run Locally
 Launch the development server:
 ```bash
 npm run dev
@@ -86,27 +49,23 @@ Open [http://localhost:3000](http://localhost:3000) to view your secure glassmor
 
 ## 🚀 Deployment Guide
 
-You can deploy this static archive site to both **Vercel** and **GitHub Pages**.
+You can deploy this public archive site to both **Vercel** and **GitHub Pages**.
 
-### A. Deploying to Vercel (Recommended for testing)
+### A. Deploying to Vercel
 
-1. Go to your **Vercel Dashboard** and click **Add New** -> **Project**.
-2. Import your GitHub repository.
-3. Under **Environment Variables**, add your public Supabase client keys:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-4. Click **Deploy**. Vercel will automatically detect the static build settings and deploy the app!
-   *(Note: The build command is fail-safe. Since the raw `letters/` folder is git-ignored, the deploy pipeline will skip database synchronization and successfully compile the code.)*
+1. Import this repository into your **Vercel Dashboard**.
+2. Under **Environment Variables**, add:
+   - `NEXT_PUBLIC_LETTERS_API_URL` — The URL of your deployed private letters vault (e.g., `https://your-private-letters-vault.vercel.app`).
+3. Click **Deploy**.
 
 ### B. Deploying to GitHub Pages
 
-We have configured a GitHub Actions workflow at `.github/workflows/deploy.yml` that builds and deploys your site to GitHub Pages automatically whenever you push code changes to the `master` branch.
+We have configured a GitHub Actions workflow at `.github/workflows/deploy.yml` that automatically builds and deploys your site to GitHub Pages whenever you push changes to `master`.
 
 1. **Set Up GitHub Secrets**:
    Go to your GitHub repository -> **Settings** -> **Secrets and variables** -> **Actions** -> **New repository secret**, and create:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_LETTERS_API_URL` = `https://your-private-letters-vault.vercel.app`
 2. **Configure GitHub Pages Deployment Source**:
-   In repository **Settings**, click **Pages** in the left sidebar. Under **Build and deployment** -> **Source**, select **GitHub Actions** from the dropdown menu.
+   In repository **Settings**, click **Pages** in the left sidebar. Under **Build and deployment** -> **Source**, select **GitHub Actions**.
 3. **Push to Deploy**:
    Pushing code to `master` will trigger the build and host the site at `https://<your-username>.github.io/<your-repo-name>/`.

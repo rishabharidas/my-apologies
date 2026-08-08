@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import CryptoJS from 'crypto-js';
-import { supabase } from '@/lib/supabaseClient';
 import { FileNode } from '@/lib/fs';
 
 interface LetterClientProps {
@@ -37,17 +36,40 @@ export default function LetterClient({ name, fileData }: LetterClientProps) {
       return;
     }
 
-    // 2. Otherwise, fetch the encrypted ciphertext, encrypted name, & hint from Supabase Cloud DB
+    // 2. Fetch the encrypted ciphertext, encrypted name, & hint from Private Vercel Deployment (with local fallback)
     const fetchEncryptedContent = async () => {
       try {
-        const { data, error } = await supabase
-          .from('letters')
-          .select('encrypted_content, encrypted_name, password_hint')
-          .eq('slug', name)
-          .single();
+        const rawUrl = (process.env.NEXT_PUBLIC_LETTERS_API_URL || '').trim();
+        const isPlaceholder = !rawUrl || rawUrl.includes('your-private-letters-vault') || rawUrl.includes('example.com');
+        const baseUrl = isPlaceholder ? '' : rawUrl.replace(/\/+$/, '');
 
-        if (error || !data) {
-          console.error("Supabase load error:", error);
+        const primaryUrl = baseUrl ? `${baseUrl}/letters/${name}.json` : `/letters/${name}.json`;
+
+        let res: Response | null = null;
+
+        try {
+          res = await fetch(primaryUrl);
+        } catch (primaryErr) {
+          console.warn(`Primary fetch to ${primaryUrl} failed. Checking local fallback...`, primaryErr);
+        }
+
+        // Fallback to local /letters/${name}.json if primary remote URL failed or returned error
+        if ((!res || !res.ok) && baseUrl) {
+          try {
+            res = await fetch(`/letters/${name}.json`);
+          } catch (fallbackErr) {
+            console.warn("Local fallback fetch also failed:", fallbackErr);
+          }
+        }
+
+        if (!res || !res.ok) {
+          throw new Error(`Failed to load letter package (${res ? `HTTP ${res.status}` : 'Network Error'})`);
+        }
+
+        const data = await res.json();
+
+        if (!data || !data.encrypted_content) {
+          console.error("Invalid payload format received:", data);
           setIsAuthorized(false);
         } else {
           setEncryptedPayload(data.encrypted_content);
@@ -56,7 +78,8 @@ export default function LetterClient({ name, fileData }: LetterClientProps) {
           setIsAuthorized(false);
         }
       } catch (err) {
-        console.error("Database connection failure:", err);
+        console.error("Failed to load encrypted letter from private vault:", err);
+        setErrorMsg('❌ Could not connect to private letters vault. Check NEXT_PUBLIC_LETTERS_API_URL.');
         setIsAuthorized(false);
       } finally {
         setLoading(false);
@@ -135,7 +158,7 @@ export default function LetterClient({ name, fileData }: LetterClientProps) {
     return (
       <div className="min-h-screen bg-[#0f0e0c] flex flex-col justify-center items-center font-mono text-[#39ff14] select-none gap-4">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#39ff14]"></div>
-        <div className="text-[14px] tracking-wider animate-pulse">ESTABLISHING SECURE DATABASE CONNECTION...</div>
+        <div className="text-[14px] tracking-wider animate-pulse">ESTABLISHING SECURE VAULT CONNECTION...</div>
       </div>
     );
   }

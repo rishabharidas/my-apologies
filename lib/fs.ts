@@ -5,7 +5,7 @@ export interface FileNode {
   iconType: 'markdown' | 'file';
   size: string;
   date: string;
-  content?: string; // Content is now loaded from Supabase Cloud DB for encrypted files
+  content?: string; // Content is fetched from Private Vercel Deployment for encrypted files
   isSpecial?: boolean;
 }
 

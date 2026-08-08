@@ -36,8 +36,7 @@ jobs:
 
       - name: Build Next.js Static Pages
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_LETTERS_API_URL: ${{ secrets.NEXT_PUBLIC_LETTERS_API_URL }}
           # Set this automatically based on your repository name for standard github pages subfolders.
           # Leave empty/remove if deploying to a custom domain.
           NEXT_PUBLIC_BASE_PATH: "/${{ github.event.repository.name }}"
